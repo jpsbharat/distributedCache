@@ -1,6 +1,7 @@
 package com.jpsbharat.cache.common;
 
 import com.jpsbharat.cache.common.model.CacheEngine;
+import com.jpsbharat.cache.common.model.CacheEntry;
 import com.jpsbharat.cache.common.model.Policy;
 
 import java.util.*;
@@ -10,24 +11,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class BufferedConcurrentLFUCache<K, V> implements CacheEngine<K, V> {
-
-    private static class CacheEntry<V> {
-        volatile V value;
-        int freq = 1;
-        volatile long expiryTime;
-
-        CacheEntry(V value, long ttlMillis) {
-            this.value = value;
-            this.expiryTime = ttlMillis > 0
-                    ? System.currentTimeMillis() + ttlMillis
-                    : Long.MAX_VALUE;
-        }
-
-        boolean isExpired() {
-            return System.currentTimeMillis() > expiryTime;
-        }
-    }
-
     private static final int BUFFER_THRESHOLD = 64;
 
     private final int capacity;
@@ -64,7 +47,7 @@ public class BufferedConcurrentLFUCache<K, V> implements CacheEngine<K, V> {
         }
 
         recordAccess(key);
-        return entry.value;
+        return entry.getValue();
     }
 
     @Override
@@ -77,10 +60,10 @@ public class BufferedConcurrentLFUCache<K, V> implements CacheEngine<K, V> {
         long effectiveTtl = ttlMillis > 0 ? ttlMillis : defaultTtlMillis;
         CacheEntry<V> existing = map.get(key);
         if (existing != null) {
-            existing.value = value;
-            existing.expiryTime = effectiveTtl > 0
+            existing.setValue(value);
+            existing.setExpiryTime(effectiveTtl > 0
                     ? System.currentTimeMillis() + effectiveTtl
-                    : Long.MAX_VALUE;
+                    : Long.MAX_VALUE);
             recordAccess(key);
             return;
         }
@@ -91,10 +74,10 @@ public class BufferedConcurrentLFUCache<K, V> implements CacheEngine<K, V> {
 
             CacheEntry<V> doubleCheck = map.get(key);
             if (doubleCheck != null) {
-                doubleCheck.value = value;
-                doubleCheck.expiryTime = effectiveTtl > 0
+                doubleCheck.setValue(value);
+                doubleCheck.setExpiryTime(effectiveTtl > 0
                         ? System.currentTimeMillis() + effectiveTtl
-                        : Long.MAX_VALUE;
+                        : Long.MAX_VALUE);
                 updateFrequency(key, doubleCheck);
                 return;
             }
@@ -118,7 +101,7 @@ public class BufferedConcurrentLFUCache<K, V> implements CacheEngine<K, V> {
         try {
             CacheEntry<V> removed = map.remove(key);
             if (removed != null) {
-                LinkedHashSet<K> bucket = freqMap.get(removed.freq);
+                LinkedHashSet<K> bucket = freqMap.get(removed.getFrequency());
                 if (bucket != null) {
                     bucket.remove(key);
                 }
@@ -161,7 +144,7 @@ public class BufferedConcurrentLFUCache<K, V> implements CacheEngine<K, V> {
     }
 
     private void updateFrequency(K key, CacheEntry<V> entry) {
-        int oldFreq = entry.freq;
+        int oldFreq = entry.getFrequency();
         LinkedHashSet<K> oldBucket = freqMap.get(oldFreq);
         if (oldBucket != null) {
             oldBucket.remove(key);
@@ -169,8 +152,8 @@ public class BufferedConcurrentLFUCache<K, V> implements CacheEngine<K, V> {
                 minFreq++;
             }
         }
-        entry.freq++;
-        freqMap.computeIfAbsent(entry.freq, k -> new LinkedHashSet<>()).add(key);
+        entry.setFrequency(entry.getFrequency() + 1);
+        freqMap.computeIfAbsent(entry.getFrequency(), k -> new LinkedHashSet<>()).add(key);
     }
 
     private void evict() {
@@ -179,7 +162,7 @@ public class BufferedConcurrentLFUCache<K, V> implements CacheEngine<K, V> {
                 K expKey = e.getKey();
                 CacheEntry<V> expEntry = map.remove(expKey);
                 if (expEntry != null) {
-                    LinkedHashSet<K> bucket = freqMap.get(expEntry.freq);
+                    LinkedHashSet<K> bucket = freqMap.get(expEntry.getFrequency());
                     if (bucket != null) {
                         bucket.remove(expKey);
                     }
