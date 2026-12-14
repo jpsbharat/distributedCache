@@ -23,6 +23,21 @@
 hs_err_pid*
 replay_pid*
 
+# Gradle cache and build directories
+.gradle
+**/build/
+!**/src/**/build/
+
+# Ignore Gradle GUI config
+gradle-app.setting
+
+# Avoid ignoring Gradle wrapper files (.jar files are often ignored globally)
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+
+# Cache of project
+.gradletasknamecache
+
 # Maven build & release artifacts
 target/
 pom.xml.tag
@@ -43,6 +58,17 @@ buildNumber.properties
 *.ipr
 *.iws
 out/
+# Default ignored files
+/shelf/
+/workspace.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+
 
 # Eclipse / STS
 .classpath
