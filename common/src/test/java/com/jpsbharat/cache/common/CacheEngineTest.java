@@ -28,6 +28,27 @@ class CacheEngineTest {
     }
 
     @Test
+    void standaloneLruShardImplementsCacheEngine() {
+        LRUCache<String, String> shard = new LRUCache<>(2);
+        shard.put("a", "1", 1000);
+        shard.put("b", "2", 1000);
+        assertEquals("1", shard.get("a"));
+        shard.remove("a");
+        assertNull(shard.get("a"));
+        assertEquals(1, shard.size());
+    }
+
+    @Test
+    void standaloneLfuShardImplementsCacheEngine() {
+        LFUCache<String, String> shard = new LFUCache<>(2);
+        shard.put("a", "1", 1000);
+        shard.put("b", "2", 1000);
+        assertEquals("1", shard.get("a"));
+        shard.put("c", "3", 1000);
+        assertEquals(2, shard.size());
+    }
+
+    @Test
     void consistentHashRingReturnsNodes() {
         ConsistentHashRing ring = new ConsistentHashRing(64);
         ring.addNode("127.0.0.1:9101");
