@@ -1,6 +1,7 @@
 package com.jpsbharat.cache.common;
 
 import com.jpsbharat.cache.common.model.CacheEngine;
+import com.jpsbharat.cache.common.model.CacheEntry;
 import com.jpsbharat.cache.common.model.Policy;
 
 import java.util.Arrays;
@@ -10,22 +11,6 @@ import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class StripedLRUCache<K, V> implements CacheEngine<K, V> {
-
-    private static class CacheEntry<V> {
-        final V value;
-        final long expiryTime;
-
-        CacheEntry(V value, long ttlMillis) {
-            this.value = value;
-            this.expiryTime = ttlMillis > 0
-                    ? System.currentTimeMillis() + ttlMillis
-                    : Long.MAX_VALUE;
-        }
-
-        boolean isExpired() {
-            return System.currentTimeMillis() > expiryTime;
-        }
-    }
 
     private static class LRUShard<K, V> {
         private final int capacity;
@@ -53,7 +38,7 @@ public class StripedLRUCache<K, V> implements CacheEngine<K, V> {
                     map.remove(key);
                     return null;
                 }
-                return entry.value;
+                return entry.getValue();
             } finally {
                 lock.unlock();
             }

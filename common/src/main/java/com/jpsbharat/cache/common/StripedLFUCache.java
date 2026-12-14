@@ -1,29 +1,13 @@
 package com.jpsbharat.cache.common;
 
 import com.jpsbharat.cache.common.model.CacheEngine;
+import com.jpsbharat.cache.common.model.CacheEntry;
 import com.jpsbharat.cache.common.model.Policy;
 
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class StripedLFUCache<K, V> implements CacheEngine<K, V> {
-
-    private static class CacheEntry<V> {
-        V value;
-        int freq = 1;
-        long expiryTime;
-
-        CacheEntry(V value, long ttlMillis) {
-            this.value = value;
-            this.expiryTime = ttlMillis > 0
-                    ? System.currentTimeMillis() + ttlMillis
-                    : Long.MAX_VALUE;
-        }
-
-        boolean isExpired() {
-            return System.currentTimeMillis() > expiryTime;
-        }
-    }
 
     private static class LFUShard<K, V> {
         private final int capacity;
@@ -48,7 +32,7 @@ public class StripedLFUCache<K, V> implements CacheEngine<K, V> {
                     return null;
                 }
                 updateFrequency(key, entry);
-                return entry.value;
+                return entry.getValue();
             } finally {
                 lock.unlock();
             }
@@ -59,10 +43,10 @@ public class StripedLFUCache<K, V> implements CacheEngine<K, V> {
             try {
                 CacheEntry<V> existing = keyMap.get(key);
                 if (existing != null) {
-                    existing.value = value;
-                    existing.expiryTime = ttlMillis > 0
+                    existing.setValue(value);
+                    existing.setExpiryTime(ttlMillis > 0
                             ? System.currentTimeMillis() + ttlMillis
-                            : Long.MAX_VALUE;
+                            : Long.MAX_VALUE);
                     updateFrequency(key, existing);
                     return;
                 }
@@ -101,7 +85,7 @@ public class StripedLFUCache<K, V> implements CacheEngine<K, V> {
         }
 
         private void updateFrequency(K key, CacheEntry<V> entry) {
-            int oldFreq = entry.freq;
+            int oldFreq = entry.getFrequency();
             LinkedHashSet<K> oldBucket = freqMap.get(oldFreq);
             oldBucket.remove(key);
 
@@ -109,8 +93,8 @@ public class StripedLFUCache<K, V> implements CacheEngine<K, V> {
                 minFreq++;
             }
 
-            entry.freq++;
-            freqMap.computeIfAbsent(entry.freq, k -> new LinkedHashSet<>()).add(key);
+            entry.setFrequency(entry.getFrequency() + 1);
+            freqMap.computeIfAbsent(entry.getFrequency(), k -> new LinkedHashSet<>()).add(key);
         }
 
         private void evict() {
@@ -134,7 +118,7 @@ public class StripedLFUCache<K, V> implements CacheEngine<K, V> {
 
         private void removeInternal(K key, CacheEntry<V> entry) {
             keyMap.remove(key);
-            LinkedHashSet<K> bucket = freqMap.get(entry.freq);
+            LinkedHashSet<K> bucket = freqMap.get(entry.getFrequency());
             if (bucket != null) {
                 bucket.remove(key);
             }
