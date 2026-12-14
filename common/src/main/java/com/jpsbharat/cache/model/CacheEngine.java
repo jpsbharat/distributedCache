@@ -1,9 +1,6 @@
-package com.jpsbharat.cache.common.model;
+package com.jpsbharat.cache.model;
 
-import com.jpsbharat.cache.common.BufferedConcurrentLFUCache;
-import com.jpsbharat.cache.common.BufferedConcurrentLRUCache;
-import com.jpsbharat.cache.common.ConcurrentLFUCache;
-import com.jpsbharat.cache.common.ConcurrentLRUCache;
+import com.jpsbharat.cache.common.*;
 
 public interface CacheEngine<K, V> {
     V get(K key);
@@ -23,6 +20,8 @@ public interface CacheEngine<K, V> {
             int concurrency
     ) {
         return switch (policy) {
+            case LRU -> new LRUCache<>(capacity);
+            case LFU -> new LFUCache<>(capacity);
             case STRIPED_LRU -> new ConcurrentLRUCache<>(capacity, defaultTtlMillis, concurrency);
             case STRIPED_LFU -> new ConcurrentLFUCache<>(capacity, defaultTtlMillis, concurrency);
             case BUFFERED_LRU -> new BufferedConcurrentLRUCache<>(capacity, defaultTtlMillis);

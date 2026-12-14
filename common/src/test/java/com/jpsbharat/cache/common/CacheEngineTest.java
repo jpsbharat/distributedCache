@@ -1,8 +1,8 @@
 package com.jpsbharat.cache.common;
 
-import com.jpsbharat.cache.common.model.CacheEngine;
-import com.jpsbharat.cache.common.model.CacheMessage;
-import com.jpsbharat.cache.common.model.Policy;
+import com.jpsbharat.cache.model.CacheEngine;
+import com.jpsbharat.cache.model.CacheMessage;
+import com.jpsbharat.cache.model.Policy;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

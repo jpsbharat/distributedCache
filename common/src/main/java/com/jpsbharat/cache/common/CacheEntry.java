@@ -1,4 +1,4 @@
-package com.jpsbharat.cache.common.model;
+package com.jpsbharat.cache.common;
 
 public class CacheEntry<V> {
     private V value;

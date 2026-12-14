@@ -1,9 +1,9 @@
 package com.jpsbharat.cache.nio;
 
 import com.jpsbharat.cache.common.ConsistentHashRing;
-import com.jpsbharat.cache.common.model.CacheEngine;
-import com.jpsbharat.cache.common.model.CacheMessage;
-import com.jpsbharat.cache.common.model.Policy;
+import com.jpsbharat.cache.model.CacheEngine;
+import com.jpsbharat.cache.model.CacheMessage;
+import com.jpsbharat.cache.model.Policy;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -28,14 +28,8 @@ public class Application implements AutoCloseable {
     private Thread reactorThread;
     private volatile boolean running = false;
 
-    public Application(
-            String host,
-            int port,
-            List<String> seedNodes,
-            Policy policy,
-            int localCapacity,
-            long defaultTtlMillis,
-            int concurrency
+    public Application(String host, int port, List<String> seedNodes,
+            Policy policy, int localCapacity, long defaultTtlMillis, int concurrency
     ) {
         this.selfAddress = host + ":" + port;
         this.port = port;

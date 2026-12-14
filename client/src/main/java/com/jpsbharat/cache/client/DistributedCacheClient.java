@@ -1,7 +1,7 @@
 package com.jpsbharat.cache.client;
 
 import com.jpsbharat.cache.common.ConsistentHashRing;
-import com.jpsbharat.cache.common.model.CacheMessage;
+import com.jpsbharat.cache.model.CacheMessage;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;

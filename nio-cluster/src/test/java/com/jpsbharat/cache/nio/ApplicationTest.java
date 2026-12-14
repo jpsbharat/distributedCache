@@ -1,6 +1,6 @@
 package com.jpsbharat.cache.nio;
 
-import com.jpsbharat.cache.common.model.Policy;
+import com.jpsbharat.cache.model.Policy;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

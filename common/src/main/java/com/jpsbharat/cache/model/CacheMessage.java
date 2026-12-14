@@ -1,4 +1,4 @@
-package com.jpsbharat.cache.common.model;
+package com.jpsbharat.cache.model;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;

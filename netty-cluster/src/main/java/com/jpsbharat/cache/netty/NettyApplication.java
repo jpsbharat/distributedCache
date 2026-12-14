@@ -1,9 +1,9 @@
 package com.jpsbharat.cache.netty;
 
 import com.jpsbharat.cache.common.ConsistentHashRing;
-import com.jpsbharat.cache.common.model.CacheEngine;
-import com.jpsbharat.cache.common.model.CacheMessage;
-import com.jpsbharat.cache.common.model.Policy;
+import com.jpsbharat.cache.model.CacheEngine;
+import com.jpsbharat.cache.model.CacheMessage;
+import com.jpsbharat.cache.model.Policy;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.*;

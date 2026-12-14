@@ -1,8 +1,7 @@
 package com.jpsbharat.cache.common;
 
-import com.jpsbharat.cache.common.model.CacheEngine;
-import com.jpsbharat.cache.common.model.CacheEntry;
-import com.jpsbharat.cache.common.model.Policy;
+import com.jpsbharat.cache.model.CacheEngine;
+import com.jpsbharat.cache.model.Policy;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
